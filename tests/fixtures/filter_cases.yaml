@@ -1,0 +1,27 @@
+# Four nodes in two zones for scheduler-filter cases.
+#   n-a1  zone-a  plain, runs web-0
+#   n-a2  zone-a  plain, empty
+#   n-b1  zone-b  tainted dedicated=gpu:NoSchedule
+#   n-b2  zone-b  tainted maint=true:NoExecute, labelled disk=ssd, rack=12
+kind: List
+items:
+  - kind: Node
+    metadata: {name: n-a1, labels: {topology.kubernetes.io/zone: zone-a}}
+    status: {allocatable: {cpu: "4", memory: 16Gi}}
+  - kind: Node
+    metadata: {name: n-a2, labels: {topology.kubernetes.io/zone: zone-a}}
+    status: {allocatable: {cpu: "4", memory: 16Gi}}
+  - kind: Node
+    metadata: {name: n-b1, labels: {topology.kubernetes.io/zone: zone-b}}
+    spec: {taints: [{key: dedicated, value: gpu, effect: NoSchedule}]}
+    status: {allocatable: {cpu: "4", memory: 16Gi}}
+  - kind: Node
+    metadata: {name: n-b2, labels: {topology.kubernetes.io/zone: zone-b, disk: ssd, rack: "12"}}
+    spec: {taints: [{key: maint, value: "true", effect: NoExecute}]}
+    status: {allocatable: {cpu: "4", memory: 16Gi}}
+  - kind: Pod
+    metadata: {name: web-0, namespace: app, labels: {app: web}}
+    spec:
+      nodeName: n-a1
+      containers: [{name: c, resources: {requests: {cpu: 500m, memory: 1Gi}}}]
+    status: {phase: Running}
